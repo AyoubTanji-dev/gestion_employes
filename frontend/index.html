@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Employés</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <span>GestEmployés</span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="departments">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>Départements</span>
+                </a>
+                <a href="#" class="nav-item" data-section="employees">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Employés</span>
+                </a>
+                <a href="#" class="nav-item admin-only" data-section="salaries" id="salaries-nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Salaires</span>
+                </a>
+                <a href="#" class="nav-item admin-only" data-section="admin" id="admin-nav">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <span>Administration</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>Services actifs</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn-refresh" onclick="refreshData()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Actualiser
+                    </button>
+                    <button class="btn-theme-toggle" onclick="toggleTheme()" id="theme-toggle"
+                        title="Mode clair/sombre">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-sun">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-moon">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                    <div class="user-info">
+                        <span id="current-username">Utilisateur</span>
+                        <button class="btn-change-password" onclick="openModal('password-modal')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </button>
+                        <button class="btn-logout" onclick="logout()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            Déconnexion
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card gradient-purple">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="dept-count">0</span>
+                            <span class="stat-label">Départements</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-blue">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="emp-count">0</span>
+                            <span class="stat-label">Employés</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-green">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-salaries">0 €</span>
+                            <span class="stat-label">Masse Salariale</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-orange">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="avg-salary">0 €</span>
+                            <span class="stat-label">Salaire Moyen</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card recent-employees">
+                        <div class="card-header">
+                            <h3>Employés Récents</h3>
+                        </div>
+                        <div class="card-body" id="recent-employees-list">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="card departments-overview">
+                        <div class="card-header">
+                            <h3>Répartition par Département</h3>
+                        </div>
+                        <div class="card-body" id="dept-distribution">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Distribution Employés</h3>
+                        </div>
+                        <div class="card-body chart-container">
+                            <canvas id="employees-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Departments Section -->
+            <section id="departments-section" class="section">
+                <div class="section-header">
+                    <h2>Gestion des Départements</h2>
+                    <button class="btn-primary admin-only" onclick="openModal('dept-modal')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Nouveau Département
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom du Département</th>
+                                <th>Employés</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="departments-table">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Employees Section -->
+            <section id="employees-section" class="section">
+                <div class="section-header">
+                    <h2>Gestion des Employés</h2>
+                    <div class="section-actions">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="employee-search" placeholder="Rechercher un employé..."
+                                oninput="searchEmployees()">
+                        </div>
+                        <button class="btn-primary admin-only" onclick="openModal('emp-modal')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Nouvel Employé
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom</th>
+                                <th>Poste</th>
+                                <th>Département</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employees-table">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="employees-pagination">
+                    <!-- Pagination controls -->
+                </div>
+            </section>
+
+            <!-- Salaries Section -->
+            <section id="salaries-section" class="section">
+                <div class="section-header">
+                    <h2>Gestion des Salaires</h2>
+                    <button class="btn-primary" onclick="openModal('salary-modal')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Nouveau Salaire
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Employé</th>
+                                <th>Montant</th>
+                                <th>Date de Versement</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salaries-table">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Admin Section -->
+            <section id="admin-section" class="section admin-only">
+                <div class="section-header">
+                    <h2>Administration - Gestion des Utilisateurs</h2>
+                </div>
+
+                <!-- Admin Statistics -->
+                <div class="stats-grid" style="margin-bottom: 24px;">
+                    <div class="stat-card gradient-blue">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="admin-total-users">0</span>
+                            <span class="stat-label">Total Utilisateurs</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-orange">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="admin-pending-count">0</span>
+                            <span class="stat-label">En Attente</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="admin-blocked-count">0</span>
+                            <span class="stat-label">Bloqués</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <h3>Comptes en Attente de Confirmation</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container" style="border: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nom d'utilisateur</th>
+                                        <th>Rôle</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pending-users-table">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tous les Utilisateurs</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container" style="border: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nom d'utilisateur</th>
+                                        <th>Rôle</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="all-users-table">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="dept-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouveau Département</h3>
+                <button class="close-btn" onclick="closeModal('dept-modal')">&times;</button>
+            </div>
+            <form id="dept-form" onsubmit="createDepartment(event)">
+                <div class="form-group">
+                    <label for="dept-name">Nom du Département</label>
+                    <input type="text" id="dept-name" required placeholder="Ex: Marketing">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('dept-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="emp-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouvel Employé</h3>
+                <button class="close-btn" onclick="closeModal('emp-modal')">&times;</button>
+            </div>
+            <form id="emp-form" onsubmit="createEmployee(event)">
+                <div class="form-group">
+                    <label for="emp-name">Nom Complet</label>
+                    <input type="text" id="emp-name" required placeholder="Ex: Jean Dupont">
+                </div>
+                <div class="form-group">
+                    <label for="emp-email">Email (identifiant de connexion)</label>
+                    <input type="email" id="emp-email" required placeholder="Ex: jean.dupont@entreprise.com">
+                </div>
+                <div class="form-group">
+                    <label for="emp-poste">Poste</label>
+                    <input type="text" id="emp-poste" required placeholder="Ex: Développeur">
+                </div>
+                <div class="form-group">
+                    <label for="emp-dept">Département</label>
+                    <select id="emp-dept" required>
+                        <option value="">Sélectionner un département</option>
+                    </select>
+                </div>
+                <div id="generated-password-info" class="password-info" style="display: none;">
+                    <p><strong>Mot de passe généré :</strong> <span id="generated-password"></span></p>
+                    <p class="hint">L'employé devra changer ce mot de passe à la première connexion.</p>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('emp-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="salary-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouveau Salaire</h3>
+                <button class="close-btn" onclick="closeModal('salary-modal')">&times;</button>
+            </div>
+            <form id="salary-form" onsubmit="createSalary(event)">
+                <div class="form-group">
+                    <label for="salary-emp">Employé</label>
+                    <select id="salary-emp" required>
+                        <option value="">Sélectionner un employé</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="salary-amount">Montant (€)</label>
+                    <input type="number" id="salary-amount" required placeholder="5000" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="salary-date">Date de Versement</label>
+                    <input type="date" id="salary-date" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('salary-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Department Modal -->
+    <div id="edit-dept-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifier Département</h3>
+                <button class="close-btn" onclick="closeModal('edit-dept-modal')">&times;</button>
+            </div>
+            <form id="edit-dept-form" onsubmit="updateDepartment(event)">
+                <input type="hidden" id="edit-dept-id">
+                <div class="form-group">
+                    <label for="edit-dept-name">Nom du Département</label>
+                    <input type="text" id="edit-dept-name" required placeholder="Ex: Marketing">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('edit-dept-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Employee Modal -->
+    <div id="edit-emp-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifier Employé</h3>
+                <button class="close-btn" onclick="closeModal('edit-emp-modal')">&times;</button>
+            </div>
+            <form id="edit-emp-form" onsubmit="updateEmployee(event)">
+                <input type="hidden" id="edit-emp-id">
+                <div class="form-group">
+                    <label for="edit-emp-name">Nom Complet</label>
+                    <input type="text" id="edit-emp-name" required placeholder="Ex: Jean Dupont">
+                </div>
+                <div class="form-group">
+                    <label for="edit-emp-poste">Poste</label>
+                    <input type="text" id="edit-emp-poste" required placeholder="Ex: Développeur">
+                </div>
+                <div class="form-group">
+                    <label for="edit-emp-dept">Département</label>
+                    <select id="edit-emp-dept" required>
+                        <option value="">Sélectionner un département</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('edit-emp-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Salary Modal -->
+    <div id="edit-salary-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifier Salaire</h3>
+                <button class="close-btn" onclick="closeModal('edit-salary-modal')">&times;</button>
+            </div>
+            <form id="edit-salary-form" onsubmit="updateSalary(event)">
+                <input type="hidden" id="edit-salary-id">
+                <div class="form-group">
+                    <label for="edit-salary-emp">Employé</label>
+                    <select id="edit-salary-emp" required>
+                        <option value="">Sélectionner un employé</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-salary-amount">Montant (€)</label>
+                    <input type="number" id="edit-salary-amount" required placeholder="5000" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="edit-salary-date">Date de Versement</label>
+                    <input type="date" id="edit-salary-date" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary"
+                        onclick="closeModal('edit-salary-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Password Change Modal -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Changer le Mot de Passe</h3>
+                <button class="close-btn" onclick="closeModal('password-modal')">&times;</button>
+            </div>
+            <form id="password-form" onsubmit="changePassword(event)">
+                <div class="form-group">
+                    <label for="current-password">Mot de passe actuel</label>
+                    <input type="password" id="current-password" required placeholder="Votre mot de passe actuel">
+                </div>
+                <div class="form-group">
+                    <label for="new-password">Nouveau mot de passe</label>
+                    <input type="password" id="new-password" required placeholder="6 caractères minimum" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirmer le nouveau mot de passe</label>
+                    <input type="password" id="confirm-password" required placeholder="Répétez le nouveau mot de passe">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('password-modal')">Annuler</button>
+                    <button type="submit" class="btn-primary">Changer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
