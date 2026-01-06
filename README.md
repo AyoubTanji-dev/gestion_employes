@@ -115,25 +115,3 @@ cd salary-service
 | PUT | `/api/salaries/{id}` | Met à jour un salaire |
 | DELETE | `/api/salaries/{id}` | Supprime un salaire |
 
-## Exemples d'utilisation (curl)
-
-### Créer un département
-```bash
-curl -X POST http://localhost:8080/api/departments -H "Content-Type: application/json" -d "{\"nom\":\"Informatique\"}"
-```
-
-### Créer un employé
-```bash
-curl -X POST http://localhost:8080/api/employees -H "Content-Type: application/json" -d "{\"nom\":\"Jean Dupont\",\"poste\":\"Développeur\",\"departementId\":1}"
-```
-
-### Créer un salaire
-```bash
-curl -X POST http://localhost:8080/api/salaries -H "Content-Type: application/json" -d "{\"employeId\":1,\"montant\":5000.00,\"dateVersement\":\"2026-01-01\"}"
-```
-
-## Consoles H2 (pour debug)
-
-- Department Service: http://localhost:8082/h2-console (JDBC URL: `jdbc:h2:mem:departmentdb`)
-- Employee Service: http://localhost:8081/h2-console (JDBC URL: `jdbc:h2:mem:employeedb`)
-- Salary Service: http://localhost:8083/h2-console (JDBC URL: `jdbc:h2:mem:salarydb`)
